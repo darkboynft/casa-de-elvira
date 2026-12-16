@@ -1,0 +1,138 @@
+/* =========================================================
+   La Casa de Elvira — estilos
+   Interfaz pixelada, paleta oscura y diseño responsive
+   ========================================================= */
+:root {
+  --bg: #05060a;
+  --ink: #cdc6b0;
+  --dim: #7d8499;
+  --red: #9a3a34;
+  --red2: #c9604a;
+  --gold: #d9c25a;
+  --panel: #0f1628;
+  --line: #2a3a62;
+  --line2: #44587f;
+  --font: "Press Start 2P", "Courier New", monospace;
+  --w: 640px; /* ancho del juego: lo ajusta main.js (fit) */
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font-family: var(--font); overflow: hidden; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+}
+body { display: flex; align-items: center; justify-content: center; }
+.hidden { display: none !important; }
+
+#game { width: var(--w); }
+#stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
+  container-type: inline-size; border: 2px solid #1b2745; box-sizing: content-box;
+  margin-left: -2px;
+}
+#screen {
+  width: 100%; height: 100%; display: block;
+  image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: -webkit-optimize-contrast;
+  cursor: pointer;
+}
+
+/* ---------- Superposiciones (menú, modales...) ---------- */
+.overlay {
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: 2.2cqw;
+  background: rgba(3, 4, 8, .55); font-size: clamp(7px, 2cqw, 13px);
+}
+#ov-menu { background: rgba(3, 4, 8, .35); }
+.title {
+  margin: 0; font-size: 7.4cqw; line-height: 1.25; color: var(--red2); letter-spacing: .1cqw;
+  text-shadow: .5cqw .5cqw 0 #1a0508, 0 0 2cqw rgba(201, 96, 74, .45);
+  animation: flick 5s infinite;
+}
+.title.small { font-size: 5cqw; }
+.subtitle { margin: 0; color: var(--dim); font-size: 2cqw; }
+@keyframes flick { 0%,92%,100% { opacity: 1 } 93% { opacity: .55 } 95% { opacity: .95 } 97% { opacity: .4 } }
+
+.menu-btns { display: flex; flex-direction: column; gap: 1.4cqw; align-items: stretch; min-width: 30cqw; }
+.pbtn, .tbtn, .xbtn, .kp-btn, .sym-btn {
+  font-family: var(--font); color: var(--ink); background: #121a2e; cursor: pointer;
+  border: 0; box-shadow: inset 0 0 0 2px var(--line2), 0 0 0 2px #05060a;
+}
+.pbtn { font-size: 2.2cqw; padding: 1.3cqw 2cqw; }
+.pbtn:hover, .tbtn:hover:not(:disabled), .kp-btn:hover, .sym-btn:hover { background: #1b2745; color: #fff; }
+.pbtn:active, .tbtn:active, .kp-btn:active { transform: translateY(1px); }
+
+.panel {
+  background: var(--panel); width: min(88cqw, 520px); max-height: 94%; overflow: auto;
+  box-shadow: inset 0 0 0 3px var(--line2), 0 0 0 3px #05060a, 0 0 4cqw #000;
+  padding: 2cqw; text-align: left; line-height: 1.75;
+}
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; margin-bottom: 1.6cqw; color: var(--gold); }
+.xbtn { padding: .8cqw 1.4cqw; font-size: 2cqw; }
+.paper { background: #cdb98a; color: #2a1c10; padding: 1.8cqw; box-shadow: inset 0 0 0 2px #9a7a4a; line-height: 1.8; }
+.paper p { margin: 0 0 1.2cqw; }
+.paper .sign { text-align: right; }
+.how p { margin: 0 0 1.1cqw; }
+.how b { color: var(--gold); font-weight: normal; }
+
+.overlay-over { background: rgba(20, 0, 3, .55); }
+.over-title { margin: 0; color: var(--red2); font-size: 6cqw; text-shadow: .5cqw .5cqw 0 #000; }
+.over-text { margin: 0; line-height: 1.8; font-size: 2.2cqw; text-shadow: 1px 1px 0 #000; }
+.credits { line-height: 2.1; font-size: 2cqw; margin: 0; }
+
+.skip {
+  position: absolute; top: 1.5cqw; right: 1.5cqw; z-index: 6; font-family: var(--font);
+  font-size: 1.8cqw; padding: .9cqw 1.4cqw; background: rgba(5,6,10,.7); color: var(--dim);
+  border: 0; box-shadow: inset 0 0 0 2px var(--line); cursor: pointer;
+}
+
+/* ---------- HUD inferior ---------- */
+#hud { margin-top: 6px; }
+#dialog {
+  min-height: 5.6em; padding: .7em .9em; background: #0a0f1c;
+  box-shadow: inset 0 0 0 2px var(--line), 0 0 0 2px #05060a;
+  font-size: clamp(8px, calc(var(--w) / 72), 12px); line-height: 1.75; cursor: pointer;
+}
+#dialog.warn { color: var(--red2); }
+#inv-row { display: flex; gap: 6px; margin-top: 6px; align-items: stretch; }
+#inventory { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.slot {
+  aspect-ratio: 1; max-height: 56px; background: #0a0f1c; position: relative; cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--line), 0 0 0 1px #05060a; display: flex; align-items: center; justify-content: center;
+}
+.slot canvas { width: 78%; height: 78%; image-rendering: pixelated; }
+.slot.sel { box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 1px #05060a; background: #1b1a10; }
+.slot.combine { animation: pulse .5s 1; }
+@keyframes pulse { 50% { background: #3d2d1c } }
+#tools { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 22%; }
+.tbtn { font-size: clamp(6px, calc(var(--w) / 95), 10px); padding: 3px; }
+.tbtn:disabled { opacity: .35; cursor: default; }
+
+/* ---------- Puzles ---------- */
+.kp-display {
+  display: flex; gap: 1.2cqw; justify-content: center; margin-bottom: 1.6cqw;
+}
+.kp-digit {
+  width: 6cqw; height: 8cqw; background: #05060a; color: var(--gold); font-size: 4.4cqw;
+  display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px var(--line2);
+}
+.kp-display.bad .kp-digit { color: var(--red2); animation: shake .3s; }
+.kp-display.ok .kp-digit { color: #8aa65a; }
+@keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+.kp-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1cqw; max-width: 34cqw; margin: 0 auto; }
+.kp-btn { font-size: 2.8cqw; padding: 1.3cqw; }
+.hint { color: var(--dim); font-size: 1.7cqw; margin: 1.4cqw 0 0; text-align: center; }
+
+.sym-panel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4cqw; }
+.sym-btn { padding: 1.2cqw; display: flex; flex-direction: column; align-items: center; gap: 1cqw; }
+.sym-btn canvas { width: 9cqw; height: 9cqw; image-rendering: pixelated; }
+.sym-btn.on { background: #1b2a1b; box-shadow: inset 0 0 0 2px #8aa65a, 0 0 0 2px #05060a; }
+.sym-lamps { display: flex; justify-content: center; gap: 1.6cqw; margin-bottom: 1.6cqw; }
+.lamp { width: 3cqw; height: 3cqw; background: #2b0f12; box-shadow: inset 0 0 0 2px #51161b; }
+.lamp.on { background: #8aa65a; box-shadow: 0 0 1.4cqw #8aa65a; }
+.lamp.bad { background: #c9604a; }
+
+@media (max-width: 520px) {
+  .panel { padding: 3cqw; }
+  .tbtn { font-size: 6px; }
+}
