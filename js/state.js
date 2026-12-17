@@ -22,7 +22,13 @@ const G = {
 
   /** Partida nueva */
   newState() {
-    return { room: 'dormitorio', inv: [], flags: {}, danger: 0 };
+    return { room: 'dormitorio', level: 1, inv: [], flags: {}, danger: 0, time: 0, deaths: 0 };
+  },
+  /** Completa campos que no existían en partidas guardadas antiguas */
+  upgrade(s) {
+    const d = this.newState();
+    Object.keys(d).forEach(k => { if (s[k] === undefined) s[k] = d[k]; });
+    return s;
   },
   flag(k) { return !!this.state.flags[k]; },
   set(k, v = true) { this.state.flags[k] = v; this.save(); },
@@ -35,7 +41,7 @@ const G = {
   load() {
     try {
       const s = localStorage.getItem(this.SAVE_KEY);
-      return s ? JSON.parse(s) : null;
+      return s ? this.upgrade(JSON.parse(s)) : null;
     } catch (e) { return null; }
   },
   hasSave() { return !!this.load(); },

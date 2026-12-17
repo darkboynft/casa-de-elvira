@@ -18,7 +18,6 @@ const UI = (() => {
     // Clic derecho: deseleccionar
     $('screen').addEventListener('contextmenu', e => { e.preventDefault(); if (G.selected) { G.selected = null; renderInventory(); } });
     btnRead.addEventListener('click', () => { Sound.init(); if (G.selected) Items.read(G.selected); });
-    $('btn-hint').addEventListener('click', () => { Sound.init(); if (G.mode === 'play') { G.hintT = 2.2; say('Las zonas con las que puedo interactuar brillan un momento.'); } });
     $('btn-mute').addEventListener('click', () => { Sound.init(); Sound.toggleMute(); syncSoundLabels(); });
     $('b-sound').addEventListener('click', () => { Sound.init(); Sound.toggleMute(); syncSoundLabels(); });
     syncSoundLabels();

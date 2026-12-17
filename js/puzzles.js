@@ -40,6 +40,74 @@ const Puzzles = (() => {
         'Una joven Elvira sonríe junto a un hombre serio de bigote. Sus ojos parecen seguirme por la sala.',
         'En la placa dorada: «Elvira y Aurelio Montero — 19 de junio de 1931».'
       ]
+    },
+
+    /* ---------- Nivel 2 ---------- */
+    nota_pablo: {
+      title: 'Nota de Pablo',
+      lines: [
+        'Si lees esto, estoy en el huerto y ya no me responden las piernas. Vi a Elvira rezar ante el cobertizo: el candado tiene tres ruedas con símbolos.',
+        'Primero el ojo, que todo lo vigila. Luego la llave, que encierra. Y al final el sol, que despierta. Así abre.',
+        'Lo apunto por si alguno de vosotros llega hasta aquí. Sed más listos que yo.'
+      ],
+      sign: '— Pablo'
+    },
+    reloj_sol: {
+      title: 'Reloj de sol',
+      lines: [
+        'Una placa de bronce, cubierta de musgo, en la base del reloj de sol:',
+        '«Amanece en rojo.\nEl mediodía es amarillo.\nLa tarde se pone naranja.\nLa noche se cierra en violeta.\nQue florezcan así.»'
+      ]
+    },
+    cuaderno_aurelio: {
+      title: 'Cuaderno de Aurelio',
+      lines: [
+        'Una libreta de tapas de cuero, con la letra apretada de un anciano:',
+        '«Estoy enfermo y no pasaré de este invierno. Elvira no soporta la soledad. Cuando yo falte, invitará a gente a tomar el té para que le hagan compañía... y el té siempre los duerme.»',
+        '«Dejo preparada la camioneta del camino. Solo le falta gasolina, una batería y la llave, que escondí bajo la música que ella canturrea. Si alguien lee esto: huid por la verja y no miréis atrás.»'
+      ],
+      sign: '— Aurelio'
+    },
+
+    /* ---------- Nivel 3 ---------- */
+    lapida: {
+      title: 'Lápida',
+      lines: [
+        'Una lápida de granito con flores frescas, demasiado frescas:',
+        '«AURELIO MONTERO\n1905 – 1974\nEsposo fiel. Esperaré.»'
+      ]
+    },
+    partitura: {
+      title: 'Partitura del órgano',
+      lines: [
+        'Una partitura amarillenta, con las notas escritas con letra temblorosa:',
+        '«Mi · Sol · Si · La · Sol · Mi · Fa · Mi»',
+        'Es la nana de Elvira. Reconozco el canturreo que me ha perseguido por toda la casa.'
+      ]
+    },
+    nota_cabana: {
+      title: 'Nota en la cabaña',
+      lines: [
+        'Un papel clavado con un cuchillo en la mesa:',
+        '«Los murciélagos de la cripta le tienen pánico al fuego. Ni la linterna los espanta: hace falta llama de verdad. El mantel del altar, un palo y unas cerillas bastan.»'
+      ],
+      sign: '— A.'
+    },
+    cuaderno_elvira: {
+      title: 'Cuaderno de Elvira',
+      lines: [
+        '«Hoy he recibido cuatro invitados. Son tan jóvenes... Me han prometido quedarse a cenar. El té siempre los calma. Ahora ya nunca estaré sola.»',
+        'Debajo, con otra letra, temblorosa y apresurada:',
+        '«Corred. La camioneta os espera junto al camino. — A.»'
+      ]
+    },
+    tumbas: {
+      title: 'Tres tumbas nuevas',
+      lines: [
+        'Tres lápidas recientes, con la tierra aún removida y flores del jardín:',
+        '«MARTA»   «PABLO»   «LUCÍA»',
+        'Una cuarta lápida, vacía, tiene mi nombre grabado a medias.'
+      ]
     }
   };
 
@@ -150,5 +218,67 @@ const Puzzles = (() => {
     UI.modalOpen('Cuadro eléctrico', wrap);
   }
 
-  return { DOCS, readDoc, keypad, breaker, drawSymbol };
+  /* ---------- Teclas / macetas de colores (se pueden repetir) ---------- */
+  /** opts: {title, items:[{id,label,color}], order:[ids], hint, onPress(id), onSuccess, onFail} */
+  function colors(opts) {
+    const wrap = document.createElement('div');
+    const lamps = document.createElement('div'); lamps.className = 'sym-lamps';
+    const ls = opts.order.map(() => { const l = document.createElement('div'); l.className = 'lamp'; lamps.appendChild(l); return l; });
+    const panel = document.createElement('div'); panel.className = 'col-panel'; panel.style.setProperty('--n', opts.items.length);
+    let pos = 0, busy = false;
+    opts.items.forEach(it => {
+      const b = document.createElement('button'); b.className = 'col-btn'; b.textContent = it.label; b.style.background = it.color;
+      b.addEventListener('click', () => {
+        if (busy) return;
+        if (opts.onPress) opts.onPress(it.id); else Sound.sfx.key();
+        b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160);
+        if (it.id === opts.order[pos]) {
+          ls[pos].classList.add('on'); pos++;
+          if (pos === opts.order.length) { busy = true; setTimeout(() => { UI.closeModal(); opts.onSuccess(); }, 600); }
+        } else {
+          busy = true; ls.forEach(x => x.classList.add('bad')); Sound.sfx.error();
+          setTimeout(() => { ls.forEach(x => x.classList.remove('bad', 'on')); pos = 0; busy = false; }, 650);
+          if (opts.onFail) opts.onFail();
+        }
+      });
+      panel.appendChild(b);
+    });
+    const hint = document.createElement('p'); hint.className = 'hint'; hint.textContent = opts.hint || '';
+    wrap.append(lamps, panel, hint);
+    UI.modalOpen(opts.title, wrap);
+  }
+
+  /* ---------- Candado de ruedas con símbolos ---------- */
+  /** opts: {title, symbols:[names], code:[names], hint, onSuccess, onFail} */
+  function dials(opts) {
+    const wrap = document.createElement('div');
+    const row = document.createElement('div'); row.className = 'dial-row';
+    const idx = opts.code.map(() => 0), cvs = [];
+    const paint = i => drawSymbol(cvs[i], opts.symbols[idx[i]]);
+    opts.code.forEach((_, i) => {
+      const col = document.createElement('div'); col.className = 'dial-col';
+      const up = document.createElement('button'); up.className = 'dial-btn'; up.textContent = '▲';
+      const dn = document.createElement('button'); dn.className = 'dial-btn'; dn.textContent = '▼';
+      const win = document.createElement('div'); win.className = 'dial-win';
+      const c = document.createElement('canvas'); c.width = 16; c.height = 16; win.appendChild(c); cvs.push(c);
+      const turn = d => { idx[i] = (idx[i] + d + opts.symbols.length) % opts.symbols.length; paint(i); Sound.sfx.key(); };
+      up.addEventListener('click', () => turn(1)); dn.addEventListener('click', () => turn(-1));
+      col.append(up, win, dn); row.appendChild(col); paint(i);
+    });
+    const go = document.createElement('button'); go.className = 'pbtn'; go.textContent = 'Abrir candado'; go.style.margin = '8px auto 0'; go.style.display = 'block';
+    go.addEventListener('click', () => {
+      if (opts.code.every((s, i) => opts.symbols[idx[i]] === s)) {
+        row.classList.add('ok'); Sound.sfx.unlock();
+        setTimeout(() => { UI.closeModal(); opts.onSuccess(); }, 500);
+      } else {
+        row.classList.add('bad'); Sound.sfx.error(); setTimeout(() => row.classList.remove('bad'), 400);
+        if (opts.onFail) opts.onFail();
+      }
+    });
+    const hint = document.createElement('p'); hint.className = 'hint'; hint.textContent = opts.hint || '';
+    wrap.append(row, go, hint);
+    UI.modalOpen(opts.title, wrap);
+  }
+
+  return { DOCS, readDoc, keypad, breaker, colors, dials, drawSymbol };
 })();

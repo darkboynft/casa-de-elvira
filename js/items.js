@@ -60,13 +60,82 @@ const Items = (() => {
     palanca: {
       name: 'Palanca', desc: 'Una palanca de hierro. Pesada y con filo en la punta.',
       icon(t) { const { R } = t; R(3, 2, 3, 2, S.n5); R(5, 3, 2, 3, S.n5); R(6, 5, 3, 3, S.n5); R(8, 7, 3, 4, S.n5); R(10, 10, 3, 4, S.n5); R(3, 2, 1, 1, S.w); R(10, 10, 1, 4, S.w); }
+    },
+
+    /* ---------- Nivel 2: los terrenos ---------- */
+    nota_pablo: {
+      name: 'Nota de Pablo', desc: 'Un papel mojado que estaba en el bolsillo del espantapájaros. Es de Pablo.', readable: true,
+      icon(t) { const { R } = t; R(3, 2, 10, 12, S.w); R(3, 2, 10, 1, S.n5); R(5, 5, 6, 1, S.n4); R(5, 7, 6, 1, S.n4); R(5, 9, 5, 1, S.n4); R(5, 11, 3, 1, S.r3); }
+    },
+    cubo: {
+      name: 'Cubo', desc: 'Un cubo de zinc abollado. Le falta algo con lo que colgarlo.',
+      icon(t) { const { R } = t; R(3, 5, 10, 9, S.n5); R(3, 5, 10, 1, S.w); R(4, 13, 8, 1, S.n3); R(3, 2, 1, 4, S.n4); R(12, 2, 1, 4, S.n4); R(3, 2, 10, 1, S.n4); }
+    },
+    cuerda: {
+      name: 'Cuerda', desc: 'Un rollo de cuerda áspera, largo y resistente.',
+      icon(t) { const { R, disc } = t; disc(8, 8, 6, S.s4); disc(8, 8, 3, '#0a0f1c'); R(2, 8, 2, 6, S.s5); R(11, 4, 4, 1, S.s5); R(5, 3, 3, 1, S.s3); }
+    },
+    cubo_soga: {
+      name: 'Cubo con cuerda', desc: 'Un cubo atado a una cuerda. Ya puedo descolgarlo por un pozo.',
+      icon(t) { const { R } = t; R(3, 8, 10, 7, S.n5); R(3, 8, 10, 1, S.w); R(4, 14, 8, 1, S.n3); R(8, 0, 1, 8, S.s5); R(7, 1, 1, 1, S.s4); R(9, 4, 1, 1, S.s4); R(3, 6, 10, 1, S.n4); }
+    },
+    hueso: {
+      name: 'Hueso grande', desc: 'Un hueso enorme, ya limpio. Cualquier perro lo querría.',
+      icon(t) { const { R, disc } = t; R(4, 7, 9, 3, S.w); disc(3, 6, 2, S.w); disc(3, 11, 2, S.w); disc(13, 6, 2, S.w); disc(13, 11, 2, S.w); R(5, 8, 7, 1, S.s5); }
+    },
+    llave_caja: {
+      name: 'Llave pequeña', desc: 'Una llavecita plateada. Parece de una caja de herramientas.',
+      icon(t) { const { R, disc } = t; disc(4, 5, 2, S.w); disc(4, 5, 1, S.k); R(5, 6, 8, 2, S.w); R(10, 8, 2, 3, S.w); R(13, 8, 1, 2, S.w); }
+    },
+    cortapernos: {
+      name: 'Cortapernos', desc: 'Un cortapernos de mangos largos. Podría cortar una cadena gruesa.',
+      icon(t) { const { R } = t; R(2, 12, 2, 4, S.r4); R(10, 12, 2, 4, S.r4); R(3, 8, 2, 5, S.n5); R(9, 8, 2, 5, S.n5); R(4, 4, 3, 4, S.n5); R(8, 4, 3, 4, S.n5); R(5, 1, 2, 3, S.w); R(8, 1, 2, 3, S.w); }
+    },
+
+    /* ---------- Nivel 3: el bosque ---------- */
+    palo: {
+      name: 'Palo largo', desc: 'Un palo recto y seco. Con algo en la punta sería una buena antorcha.',
+      icon(t) { const { R } = t; R(11, 1, 3, 2, S.s4); R(9, 3, 3, 3, S.s4); R(7, 6, 3, 3, S.s3); R(5, 9, 3, 3, S.s4); R(3, 12, 3, 3, S.s3); }
+    },
+    trapo: {
+      name: 'Mantel del altar', desc: 'Un paño de lino viejo, empapado en cera y aceite. Arde bien.',
+      icon(t) { const { R } = t; R(2, 3, 12, 10, S.w); R(2, 3, 12, 1, S.s5); R(4, 6, 8, 1, S.r4); R(4, 9, 8, 1, S.r4); R(2, 12, 2, 2, S.w); R(10, 12, 3, 2, S.w); }
+    },
+    cerillas: {
+      name: 'Cerillas', desc: 'Una caja de cerillas. Quedan unas pocas, secas por suerte.',
+      icon(t) { const { R } = t; R(2, 6, 12, 8, S.r4); R(2, 6, 12, 2, S.s5); R(4, 10, 8, 1, S.r2); R(10, 1, 1, 5, S.s5); R(10, 0, 1, 1, S.r5); R(7, 2, 1, 4, S.s5); R(7, 1, 1, 1, S.r5); }
+    },
+    antorcha_off: {
+      name: 'Antorcha sin encender', desc: 'Un palo con el mantel enrollado en la punta. Falta fuego.',
+      icon(t) { const { R } = t; R(6, 5, 4, 5, S.w); R(6, 5, 4, 1, S.s5); R(7, 10, 2, 2, S.s4); R(6, 12, 2, 2, S.s3); R(5, 14, 2, 2, S.s4); }
+    },
+    antorcha: {
+      name: 'Antorcha', desc: 'Una antorcha encendida. Las criaturas de la oscuridad le tienen miedo.',
+      icon(t) { const { R } = t; R(6, 6, 4, 4, S.w); R(7, 10, 2, 2, S.s4); R(6, 12, 2, 2, S.s3); R(5, 14, 2, 2, S.s4); R(6, 2, 4, 4, S.r5); R(7, 0, 2, 3, S.y); R(7, 3, 2, 3, '#f7e9a0'); }
+    },
+    bidon: {
+      name: 'Bidón de gasolina', desc: 'Un bidón rojo, pesado. Todavía suena a líquido dentro.',
+      icon(t) { const { R } = t; R(3, 4, 10, 11, S.r4); R(3, 4, 10, 1, S.r5); R(9, 1, 4, 3, S.r3); R(10, 2, 2, 1, S.w); R(5, 7, 6, 4, S.r3); R(6, 8, 4, 2, S.y); }
+    },
+    bateria: {
+      name: 'Batería de coche', desc: 'Una batería de coche, grande y pesada. Aún conserva algo de carga.',
+      icon(t) { const { R } = t; R(1, 5, 14, 9, S.n4); R(1, 5, 14, 2, S.n5); R(3, 3, 3, 2, S.r5); R(10, 3, 3, 2, S.w); R(3, 9, 10, 1, S.k); R(7, 10, 2, 3, S.y); }
+    },
+    llave_contacto: {
+      name: 'Llave de contacto', desc: 'Una llave de coche antigua con un llavero de cuero: «A. Montero».',
+      icon(t) { const { R } = t; R(1, 3, 6, 6, S.s3); R(2, 4, 4, 4, S.s2); R(6, 5, 8, 2, S.w); R(11, 7, 2, 3, S.w); R(13, 7, 1, 2, S.w); }
     }
   };
 
   /** Combinaciones de objetos */
   const combos = [
     { a: 'linterna', b: 'pilas', out: 'linterna_on', msg: 'Coloco las pilas en la linterna... ¡se enciende! Ahora podré ver en la oscuridad.' },
-    { a: 'lata', b: 'abrelatas', out: 'sardinas', consume: ['lata', 'abrelatas'], msg: 'Abro la lata con esfuerzo. El olor a pescado es atroz.' }
+    { a: 'lata', b: 'abrelatas', out: 'sardinas', consume: ['lata', 'abrelatas'], msg: 'Abro la lata con esfuerzo. El olor a pescado es atroz.' },
+    // Nivel 2
+    { a: 'cubo', b: 'cuerda', out: 'cubo_soga', msg: 'Ato bien la cuerda al asa del cubo. Ya puedo bajarlo a un pozo.' },
+    // Nivel 3 (antorcha en dos pasos)
+    { a: 'palo', b: 'trapo', out: 'antorcha_off', msg: 'Enrollo el mantel en la punta del palo y lo ato fuerte. Una antorcha... sin fuego.' },
+    { a: 'antorcha_off', b: 'cerillas', out: 'antorcha', msg: 'La cerilla prende al segundo intento. ¡La antorcha arde con fuerza!' }
   ];
 
   const has = id => G.state.inv.includes(id);

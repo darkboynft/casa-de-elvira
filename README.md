@@ -3,23 +3,41 @@
 Escape room de terror en formato aventura gráfica (point and click), en español, con pixel art dibujado por código (Canvas) y sonido sintetizado (Web Audio API). Sin imágenes ni audios externos, sin frameworks, sin build.
 
 ## Historia
-Cuatro amigos se pierden en el bosque. Una anciana de sonrisa amable, Elvira, los lleva a su casa y les sirve té. Tú eres el único superviviente: despiertas encerrado en un dormitorio. Los rastros de tus amigos (notas, diarios, fotos, abrigos) cuentan lo ocurrido. Debes escapar antes de que ella te atrape. Duración: 20-30 minutos.
+Cuatro amigos se pierden en el bosque. Una anciana de sonrisa amable, Elvira, los lleva a su casa y les sirve té. Tú eres el único superviviente: despiertas encerrado en un dormitorio. Los rastros de tus amigos (notas, diarios, fotos, abrigos) cuentan lo ocurrido. Debes escapar antes de que ella te atrape. Tres niveles (la casa, los terrenos y el camino del bosque), unos 45-70 minutos.
 
 ## Cómo jugar
 - **Clic / toque** en las zonas de la escena para examinar o recoger. Las puertas cambian de estancia.
 - **Inventario** (barra inferior): toca un objeto para seleccionarlo y luego toca una zona para usarlo. Toca otro objeto para combinarlos. Con una nota seleccionada, pulsa **Leer**.
-- **Pista**: resalta unos segundos las zonas interactivas.
+- **Pista**: resalta las zonas interactivas y da una pista del objetivo; una segunda pulsación da una pista clara, pero Elvira se acerca.
+- **Pantalla completa**: botón del juego o tecla **F**. Teclas: **M** sonido, **H** pista.
 - **Esc** o clic derecho: deseleccionar objeto. **Sonido**: silencia/activa el audio.
 - **Peligro**: el medidor ELVIRA sube con el tiempo y con los errores. Al llegar al máximo, haz clic en el escondite marcado antes de que acabe la cuenta atrás, o es Game Over (puedes reintentar).
 - El juego se guarda solo (localStorage); usa **Continuar** en el menú.
 
 ## Guía de victoria (spoilers)
-1. **Dormitorio:** coge la *linterna* (cómoda) y la *nota de Marta* (cama). El reloj marca 3:15 → candado de la cómoda **315** → *llave oxidada* → abre la puerta.
-2. **Cocina:** *pilas* (radio), *lata* (despensa), *abrelatas* (cajón), *queso* (nevera). Linterna + pilas; lata + abrelatas. Usa las sardinas con el **gato** → abre la alacena → *llave de la biblioteca*. Lee el **bordado**: «Luna, ojo, llave, sol».
-3. **Pasillo:** coge el *espejo de mano*. Abre la biblioteca con su llave.
-4. **Biblioteca:** usa el espejo con el **cuervo** → coge el *diario de Lucía* (pistas). El retrato dice **1931**.
-5. **Sótano** (necesita linterna con pilas): usa el queso con la **rata** → baúl con código **1931** → *palanca*. Cuadro eléctrico: pulsa **Luna, Ojo, Llave, Sol** (un fallo da chispazos y sube el peligro).
-6. **Puerta de la calle:** con la luz cortada, usa la palanca en ella; luego pulsa el picaporte 4 veces antes de que Elvira llegue.
+### Nivel 1 — La casa
+1. **Dormitorio:** coge la *linterna* y la *nota de Marta*. El reloj marca 3:15 → candado de la cómoda **315** → *llave oxidada*.
+2. **Cocina:** *pilas* (radio), *lata* (despensa), *abrelatas* (cajón), *queso* (nevera). Linterna + pilas; lata + abrelatas. Sardinas al **gato** → alacena → *llave de la biblioteca*. El **bordado** dice: «Luna, ojo, llave, sol».
+3. **Pasillo:** *espejo de mano*. **Biblioteca:** espejo al **cuervo** → *diario de Lucía*. El retrato dice **1931**.
+4. **Sótano:** queso a la **rata** → baúl **1931** → *palanca*. Cuadro eléctrico: **Luna, Ojo, Llave, Sol**.
+5. **Puerta de la calle:** con la luz cortada, palanca → pulsa el picaporte 4 veces.
+
+### Nivel 2 — Los terrenos de Elvira
+1. **Jardín:** coge el *cubo*, la *nota de Pablo* (espantapájaros) y lee la placa del **reloj de sol** (rojo, amarillo, naranja, violeta).
+2. **Invernadero:** coge la *cuerda* y riega las macetas en ese orden → *llave pequeña*.
+3. Cubo + cuerda → úsalo en el **pozo** → *hueso*.
+4. **Huerto:** hueso al **perro esquelético**. Candado de ruedas del cobertizo: **ojo, llave, sol**.
+5. **Cobertizo:** llave pequeña en la caja roja → *cortapernos*. Corta la cadena de la **verja** y empuja 5 veces.
+
+### Nivel 3 — El camino del bosque
+1. **Sendero:** coge el *palo*. La lápida dice **1974** → candado de la **cabaña**.
+2. **Cabaña:** *cerillas* y *bidón*. Lee la nota de los murciélagos.
+3. **Capilla:** *mantel* del altar. Órgano: **Mi, Sol, Si, La, Sol, Mi, Fa, Mi** → *llave de contacto*.
+4. Palo + mantel → + cerillas = *antorcha*. **Cripta** (baja con la linterna): antorcha a los **murciélagos** → *batería*.
+5. **Camioneta:** bidón, batería y llave → arranca y pulsa 6 veces para acelerar.
+
+## Móvil y tablet
+El juego se adapta solo: vertical (inventario en cuadrícula bajo la escena), horizontal (inventario en panel lateral) y escritorio. En móvil usa **Pantalla completa**. También es instalable (PWA): en Android, menú → «Instalar aplicación»; en iPhone, Compartir → «Añadir a pantalla de inicio». Una vez cargado funciona sin conexión.
 
 ## Ejecutar en local
 Abre `index.html` con el navegador (doble clic). Funciona sin servidor. Opcional: `python3 -m http.server` y visita `http://localhost:8000`.
@@ -40,10 +58,14 @@ js/draw.js        motor gráfico, criaturas y efectos
 js/items.js       objetos, inventario y combinaciones
 js/ui.js          diálogo, inventario, modales
 js/puzzles.js     candados, panel de símbolos y textos de pistas
-js/scenes.js      estancias, zonas interactivas, cinemáticas
+js/scenes.js      nivel 1, zonas interactivas, cinemáticas, registro de estancias
+js/level2.js      nivel 2: jardín, invernadero, huerto, cobertizo
+js/level3.js      nivel 3: sendero, cabaña, capilla, cripta
+js/levels.js      niveles: textos, transiciones, pistas y final
+manifest.json, sw.js, icons/   instalación PWA y modo sin conexión
 js/main.js        arranque, bucle, peligro y finales
 ```
-Para añadir una estancia: crea su `draw`/`hotspots` y regístrala en `rooms` (scenes.js); enlázala con `go('id')` desde otra.
+Para añadir un nivel: crea `js/levelN.js` con sus estancias (`Scenes.register`), descríbelo en `levels.js` y termínalo con `Main.startChase({... onWin: Main.finishLevel})`. Si cambias archivos al publicar, sube el nombre de `CACHE` en `sw.js`.
 
 ## Créditos y licencia
 Diseño, código y arte generados con Claude. Fuente *Press Start 2P* (Google Fonts, licencia OFL; si no carga se usa una monoespaciada). Licencia MIT.

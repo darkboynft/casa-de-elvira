@@ -129,6 +129,8 @@ const Sound = (() => {
     plank() { noise(0.12, 0.5, 'bandpass', 900, 3); tone(180, 0.15, 'square', 0.12, 90); },
     meow() { tone(520, 0.45, 'sawtooth', 0.09, 880); tone(880, 0.35, 'sawtooth', 0.09, 480, 0.35); },
     hiss() { noise(0.7, 0.28, 'highpass', 4000, 1); },
+    growl() { tone(70, 0.9, 'sawtooth', 0.16, 52); tone(75, 0.9, 'sawtooth', 0.12, 55); noise(0.9, 0.18, 'lowpass', 260, 2); },
+    flap() { for (let i = 0; i < 6; i++) noise(0.07, 0.25, 'bandpass', 900, 2, i * 0.06); },
     caw() { for (let i = 0; i < 3; i++) { tone(420, 0.16, 'square', 0.1, 260, i * 0.22); noise(0.14, 0.1, 'bandpass', 1500, 3, i * 0.22); } },
     squeak() { tone(2100, 0.09, 'sine', 0.1, 3200); tone(2300, 0.09, 'sine', 0.1, 3400, 0.14); },
     whisper() { noise(1.3, 0.12, 'bandpass', 1900, 6, 0, 1100); noise(1.0, 0.08, 'bandpass', 2600, 8, 0.5, 1500); },

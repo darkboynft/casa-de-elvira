@@ -53,7 +53,7 @@ const Scenes = (() => {
     R(x, y - h, 3, h, S.y); R(x + 1, y - h - 1, 1, 2, '#f7e9a0');
     glow(x + 1, y - 4, 30, '255,190,90', 0.26 + 0.05 * Math.sin(t * 9 + x));
   }
-  const isDark = () => G.state.room === 'sotano' || F('power_off');
+  const isDark = () => { const r = rooms[G.state.room]; return !!(r && r.dark && r.dark()); };
 
   /* =======================================================
      DORMITORIO (habitación inicial)
@@ -237,11 +237,6 @@ const Scenes = (() => {
       R(x - 9, 84, 18, 38, '#010103'); R(x - 6, 72, 12, 12, '#010103'); R(x - 3, 68, 6, 5, '#010103'); R(x + 9, 92, 4, 14, '#010103');
       glow(x + 14, 100, 28, '255,200,90', 0.2); g.globalAlpha = 1;
     }
-    // persecución final: Elvira camina por el pasillo
-    if (G.chase) {
-      const p = G.chase.t / G.chase.max, x = -30 + p * 230;
-      Gfx.elvira(x, 126, 1.25, t, { eyes: true });
-    }
   }
 
   function lightsOff() {
@@ -278,7 +273,7 @@ const Scenes = (() => {
     hs('cortina', P.cortina, 'Cortina', () => say('Una cortina pesada y roja. Detrás solo hay pared húmeda... y sitio suficiente para esconderse.')),
     hs('principal', P.principal, 'Puerta de la calle', () => {
       if (G.chase) { Main.chaseClick(); return; }
-      if (F('tablones_fuera')) return;
+      if (F('tablones_fuera')) { level1Chase(); return; }
       Sound.sfx.spark();
       say('La salida: una puerta tapiada con tablones y cables pelados que chisporrotean. Hay que cortar la corriente y arrancar esos tablones con una palanca.');
     }, id => {
@@ -291,10 +286,19 @@ const Scenes = (() => {
       G.set('tablones_fuera'); G.lockUntil = performance.now() + 1500;
       [0, 450, 900].forEach(d => setTimeout(() => Sound.sfx.plank(), d));
       say('¡Crac! ¡Crac! ¡CRAC! Los tablones saltan. Y entonces lo oigo: pasos y un canturreo que se acerca por el pasillo...', 'warn');
-      setTimeout(() => Main.startChase(), 1500);
+      setTimeout(level1Chase, 1500);
       return true;
     })
   ];
+
+  /** Final del nivel 1: forzar el picaporte antes de que Elvira llegue */
+  function level1Chase() {
+    Main.startChase({
+      room: 'pasillo', y: 126, need: 4, max: 10, target: 'principal', label: '¡GIRA EL PICAPORTE!',
+      msg: '¡Elvira viene por el pasillo con su farol! ¡Pulsa la puerta varias veces para forzar el picaporte!',
+      onWin: () => Main.finishLevel()
+    });
+  }
 
   /* =======================================================
      COCINA
@@ -622,11 +626,11 @@ const Scenes = (() => {
 
   /* ---------- Registro de estancias ---------- */
   const rooms = {
-    dormitorio: { name: 'Dormitorio', draw: drawDorm, hotspots: dormHotspots, hide: D.hide, hideName: 'Bajo la cama' },
-    pasillo: { name: 'Pasillo', draw: drawPasillo, hotspots: pasilloHotspots, hide: P.hide, hideName: 'Tras la cortina' },
-    cocina: { name: 'Cocina', draw: drawCocina, hotspots: cocinaHotspots, hide: C.hide, hideName: 'Bajo la mesa' },
-    biblioteca: { name: 'Biblioteca', draw: drawBiblio, hotspots: biblioHotspots, hide: B.hide, hideName: 'Tras el sillón' },
-    sotano: { name: 'Sótano', draw: drawSotano, hotspots: sotanoHotspots, hide: SO.hide, hideName: 'Tras los barriles' }
+    dormitorio: { name: 'Dormitorio', draw: drawDorm, hotspots: dormHotspots, hide: D.hide, hideName: 'Bajo la cama', dark: () => F('power_off') },
+    pasillo: { name: 'Pasillo', draw: drawPasillo, hotspots: pasilloHotspots, hide: P.hide, hideName: 'Tras la cortina', dark: () => F('power_off') },
+    cocina: { name: 'Cocina', draw: drawCocina, hotspots: cocinaHotspots, hide: C.hide, hideName: 'Bajo la mesa', dark: () => F('power_off') },
+    biblioteca: { name: 'Biblioteca', draw: drawBiblio, hotspots: biblioHotspots, hide: B.hide, hideName: 'Tras el sillón', dark: () => F('power_off') },
+    sotano: { name: 'Sótano', draw: drawSotano, hotspots: sotanoHotspots, hide: SO.hide, hideName: 'Tras los barriles', dark: () => true }
   };
 
   /** Texto al entrar por primera vez en cada estancia */
@@ -662,6 +666,11 @@ const Scenes = (() => {
 
   function draw(t) {
     cur().draw(t);
+    // persecución final: Elvira se acerca caminando
+    if (G.chase && G.chase.room === G.state.room) {
+      const p = G.chase.t / G.chase.max;
+      Gfx.elvira(-30 + p * 230, G.chase.y, 1.25, t, { eyes: true });
+    }
     if (isDark()) Gfx.darkness(G.mouse.x, G.mouse.y, 58, 0.9);
   }
 
@@ -682,9 +691,9 @@ const Scenes = (() => {
       R(60, 18, 200, 3, S.r1); R(60, 18, (200 * Math.max(0, G.alert.t / G.alert.max)) | 0, 3, S.r5);
     }
     if (G.chase) {
-      if (Math.sin(t * 10) > -0.3) text('¡GIRA EL PICAPORTE!', 160, 6, S.r5, 'center');
+      if (Math.sin(t * 10) > -0.3) text(G.chase.label, 160, 6, S.r5, 'center');
       R(60, 18, 200, 3, S.r1); R(60, 18, (200 * Math.max(0, 1 - G.chase.t / G.chase.max)) | 0, 3, S.r5);
-      text(G.chase.clicks + '/' + G.chase.need, 270, 126, S.y, 'center');
+      text(G.chase.clicks + '/' + G.chase.need, 160, 24, S.y, 'center');
     }
     // medidor de peligro
     text('ELVIRA', 234, 4, S.r4);
@@ -692,6 +701,7 @@ const Scenes = (() => {
       const lit = i < G.state.danger;
       R(282 + i * 7, 4, 5, 8, lit ? (G.state.danger >= 4 && Math.sin(t * 12) > 0 ? S.r5 : S.r4) : S.r1);
     }
+    text('N' + G.state.level + ' · ' + rooms[G.state.room].name, 4, 4, S.n5);
     // etiqueta inferior
     let label = hover ? hover.name : '';
     if (G.selected) label = 'Usar ' + Items.defs[G.selected].name.toLowerCase() + (hover ? ' con ' + hover.name.toLowerCase() : ' con...');
@@ -794,13 +804,17 @@ const Scenes = (() => {
       { draw: t => drawHouse(t, {}), text: 'Debimos desconfiar de aquella sonrisa tan amable. Dentro, la casa olía a flores marchitas.' },
       { draw: t => { R(0, 0, W, H, '#000'); if (Math.sin(t * 3) > -0.2) { Gfx.glow(160, 90, 60, '217,194,90', 0.12); } text('...', 160, 84, S.n5, 'center'); }, text: 'Del té solo recuerdo el sueño. Y una canción que no se acaba nunca.' },
       { draw: t => { R(0, 0, W, H, '#05070d'); text('3:15', 160, 80, S.n4, 'center', 16); }, text: 'Despierto encerrado. Marta, Pablo, Lucía... no contestan. Tengo que salir de aquí antes de que ella vuelva.' }
-    ],
-    win: [
-      { draw: t => { R(0, 0, W, H, '#05070d'); Gfx.glow(160, 90, 120, '200,220,255', 0.25 + 0.1 * Math.sin(t * 6)); R(120, 30, 80, 120, '#9fb4cf'); R(124, 34, 72, 112, '#d8e4f4'); }, text: 'La puerta cede. Aire frío, olor a pino. ¡Libertad! A mis espaldas, un canturreo que ya no es tan dulce.' },
-      { draw: t => drawForest(t, { dawn: true, run: ((t * 30) % 200) }), text: 'Corro sin mirar atrás hasta que el bosque se acaba y amanece.' },
-      { draw: t => drawHouse(t, { dawn: true, wave: true }), text: 'Desde una ventana, una anciana me dice adiós con la mano... y sonríe. Nadie me creerá. Pero estoy vivo.' }
     ]
   };
 
-  return { rooms, go, enter, draw, drawHud, drawHiding, drawOver, drawMenuBg, cinema, hotspots, hideRect, inside, isDark, cur };
+  /** Registro de estancias nuevas (niveles 2, 3...): rooms = {id: {...}}, enterTexts = {id: texto} */
+  function register(newRooms, enterTexts) {
+    Object.assign(rooms, newRooms);
+    Object.assign(ENTER, enterTexts || {});
+  }
+
+  /** Piezas de decorado y utilidades compartidas con los demás niveles */
+  const art = { sky, pine, person, NIGHT, DAWN, wall, skirting, floorBoards, doorFrame, doorLeaf, flame, hs, inside, drawForest, drawHouse };
+
+  return { rooms, register, art, go, enter, draw, drawHud, drawHiding, drawOver, drawMenuBg, cinema, hotspots, hideRect, inside, isDark, cur };
 })();

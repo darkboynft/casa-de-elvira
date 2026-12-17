@@ -2,9 +2,16 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#05060a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Casa de Elvira">
   <title>La Casa de Elvira · Escape room de terror</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Fuente pixelada (si no carga, se usa una monoespaciada de respaldo) -->
@@ -12,53 +19,12 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Fondo a pantalla completa para menú / game over / final -->
+  <canvas id="bgfx" width="320" height="180"></canvas>
+
   <div id="game">
     <div id="stage">
       <canvas id="screen" width="320" height="180"></canvas>
-
-      <!-- Menú inicial -->
-      <div id="ov-menu" class="overlay">
-        <h1 class="title">LA CASA<br>DE ELVIRA</h1>
-        <p class="subtitle">un escape room de terror</p>
-        <div class="menu-btns">
-          <button id="b-play" class="pbtn">Jugar</button>
-          <button id="b-continue" class="pbtn hidden">Continuar</button>
-          <button id="b-how" class="pbtn">Instrucciones</button>
-          <button id="b-sound" class="pbtn">Sonido: sí</button>
-          <button id="b-credits" class="pbtn">Créditos</button>
-        </div>
-      </div>
-
-      <!-- Ventana modal (notas, instrucciones, puzles) -->
-      <div id="ov-modal" class="overlay hidden">
-        <div class="panel">
-          <div class="panel-head"><span id="modal-title"></span><button id="modal-close" class="xbtn" aria-label="Cerrar">X</button></div>
-          <div id="modal-body"></div>
-        </div>
-      </div>
-
-      <!-- Game over -->
-      <div id="ov-over" class="overlay overlay-over hidden">
-        <h2 class="over-title">GAME OVER</h2>
-        <p class="over-text">Elvira te ha atrapado.<br>«Duerme, cielo, duerme...»</p>
-        <div class="menu-btns">
-          <button id="b-retry" class="pbtn">Reintentar</button>
-          <button id="b-over-menu" class="pbtn">Menú</button>
-        </div>
-      </div>
-
-      <!-- Final de victoria + créditos -->
-      <div id="ov-end" class="overlay hidden">
-        <h2 class="title small">¡HAS ESCAPADO!</h2>
-        <p class="credits">
-          Diseño, código y arte: generados con Claude<br>
-          Pixel art: Canvas · Sonido: Web Audio API<br>
-          Fuente: Press Start 2P (Google Fonts, OFL)<br>
-          Gracias por jugar. No aceptes té de desconocidas.
-        </p>
-        <div class="menu-btns"><button id="b-end-menu" class="pbtn">Volver al menú</button></div>
-      </div>
-
       <button id="b-skip" class="skip hidden">Saltar ▸▸</button>
     </div>
 
@@ -71,12 +37,59 @@
           <button id="btn-hint" class="tbtn">Pista</button>
           <button id="btn-mute" class="tbtn">Sonido</button>
           <button id="btn-menu" class="tbtn">Menú</button>
+          <button id="btn-full" class="tbtn">Pantalla completa</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Orden de carga: estado → audio → gráficos → objetos → interfaz → puzles → escenas → arranque -->
+  <!-- Menú inicial -->
+  <div id="ov-menu" class="overlay">
+    <h1 class="title">LA CASA<br>DE ELVIRA</h1>
+    <p class="subtitle">un escape room de terror · 3 niveles</p>
+    <div class="menu-btns">
+      <button id="b-play" class="pbtn">Jugar</button>
+      <button id="b-continue" class="pbtn hidden">Continuar</button>
+      <button id="b-how" class="pbtn">Instrucciones</button>
+      <button id="b-sound" class="pbtn">Sonido: sí</button>
+      <button id="b-full" class="pbtn">Pantalla completa</button>
+      <button id="b-credits" class="pbtn">Créditos</button>
+    </div>
+    <p class="tip">Consejo: en el móvil juega en horizontal y pulsa «Pantalla completa». En iPhone: Compartir → «Añadir a pantalla de inicio».</p>
+  </div>
+
+  <!-- Ventana modal (notas, instrucciones, puzles) -->
+  <div id="ov-modal" class="overlay hidden">
+    <div class="panel">
+      <div class="panel-head"><span id="modal-title"></span><button id="modal-close" class="xbtn" aria-label="Cerrar">X</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div id="ov-over" class="overlay hidden">
+    <h2 class="over-title">GAME OVER</h2>
+    <p class="over-text">Elvira te ha atrapado.<br>«Duerme, cielo, duerme...»</p>
+    <div class="menu-btns">
+      <button id="b-retry" class="pbtn">Reintentar</button>
+      <button id="b-over-menu" class="pbtn">Menú</button>
+    </div>
+  </div>
+
+  <!-- Final de victoria + créditos -->
+  <div id="ov-end" class="overlay hidden">
+    <h2 class="title small">¡HAS ESCAPADO!</h2>
+    <p id="end-stats" class="stats"></p>
+    <p class="credits">
+      Diseño, código y arte: generados con Claude<br>
+      Pixel art: Canvas · Sonido: Web Audio API<br>
+      Fuente: Press Start 2P (Google Fonts, OFL)<br>
+      Gracias por jugar. No aceptes té de desconocidas.
+    </p>
+    <div class="menu-btns"><button id="b-end-menu" class="pbtn">Volver al menú</button></div>
+  </div>
+
+  <!-- Orden de carga: estado → audio → gráficos → objetos → interfaz → puzles → escenas → niveles → arranque -->
   <script src="js/state.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/draw.js"></script>
@@ -84,6 +97,9 @@
   <script src="js/ui.js"></script>
   <script src="js/puzzles.js"></script>
   <script src="js/scenes.js"></script>
+  <script src="js/level2.js"></script>
+  <script src="js/level3.js"></script>
+  <script src="js/levels.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
