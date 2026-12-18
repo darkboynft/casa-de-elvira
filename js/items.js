@@ -162,6 +162,10 @@ const Items = (() => {
     if (G.mode !== 'play' || G.modalOpen || G.hiding) return;
     Sound.sfx.click();
     if (G.selected && G.selected !== id) { tryCombine(G.selected, id); return; }
+    // Notas y diarios: un toque los abre para leer (y quedan seleccionados por si se usan en la escena)
+    if (defs[id].readable && (!G.selected || G.selected === id)) {
+      G.selected = id; UI.renderInventory(); Puzzles.readDoc(id); return;
+    }
     if (G.selected === id) { G.selected = null; UI.say('Guardo ' + defs[id].name.toLowerCase() + '.'); }
     else { G.selected = id; UI.say(defs[id].name + ': ' + defs[id].desc); }
     UI.renderInventory();

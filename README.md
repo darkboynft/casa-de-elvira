@@ -37,7 +37,9 @@ Cuatro amigos se pierden en el bosque. Una anciana de sonrisa amable, Elvira, lo
 5. **Camioneta:** bidón, batería y llave → arranca y pulsa 6 veces para acelerar.
 
 ## Móvil y tablet
-El juego se adapta solo: vertical (inventario en cuadrícula bajo la escena), horizontal (inventario en panel lateral) y escritorio. En móvil usa **Pantalla completa**. También es instalable (PWA): en Android, menú → «Instalar aplicación»; en iPhone, Compartir → «Añadir a pantalla de inicio». Una vez cargado funciona sin conexión.
+El juego se adapta solo: vertical (inventario en cuadrícula bajo la escena), horizontal (inventario en panel lateral) y escritorio. En móvil usa **Pantalla completa**. También es instalable (PWA): en Android, menú → «Instalar aplicación»; en iPhone, Compartir → «Añadir a pantalla de inicio». Una vez cargado funciona sin conexión. Tocar una nota o diario del inventario lo abre directamente para leerlo.
+
+En **horizontal** la escena ocupa toda la altura de la pantalla, el diálogo se superpone sobre la imagen y el panel lateral lleva inventario y botones grandes. Además: zonas táctiles con margen extra para acertar con el dedo, vibración en los sustos (si el sonido está activado), la pantalla no se apaga durante la partida y el audio se pausa al cambiar de pestaña.
 
 ## Ejecutar en local
 Abre `index.html` con el navegador (doble clic). Funciona sin servidor. Opcional: `python3 -m http.server` y visita `http://localhost:8000`.

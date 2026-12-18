@@ -109,6 +109,8 @@ const Sound = (() => {
     try { localStorage.setItem('casaElviraMute', m ? '1' : '0'); } catch (e) { /* nada */ }
     if (master) master.gain.setTargetAtTime(m ? 0 : 0.9, ctx.currentTime, 0.05);
   }
+  /** Suspende/reanuda el audio (pestaña oculta) */
+  function pause(p) { if (!ctx) return; try { if (p) ctx.suspend(); else ctx.resume(); } catch (e) { /* nada */ } }
   function toggleMute() { setMuted(!muted); return muted; }
   function isMuted() { return muted; }
 
@@ -157,5 +159,5 @@ const Sound = (() => {
   const safe = {};
   Object.keys(sfx).forEach(k => { safe[k] = (...a) => { if (ctx) { try { sfx[k](...a); } catch (e) { /* nada */ } } }; });
 
-  return { init, setTension, setMuted, toggleMute, isMuted, tone, noise, sfx: safe };
+  return { init, pause, setTension, setMuted, toggleMute, isMuted, tone, noise, sfx: safe };
 })();

@@ -127,19 +127,26 @@ html[data-layout="portrait"] #tools { width: 100%; grid-template-columns: repeat
 html[data-layout="portrait"] #btn-full { grid-column: auto; }
 html[data-layout="portrait"] .tbtn { font-size: calc(var(--fs) * .6); padding: .9em .2em; }
 
-/* ---------- Móvil en horizontal (panel lateral) ---------- */
+/* ---------- Móvil en horizontal ----------
+   La escena ocupa toda la altura; el diálogo se superpone abajo
+   (translúcido) y el panel lateral lleva inventario y botones grandes. */
+html[data-layout="compact"] body { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+html[data-layout="compact"] #stage { align-self: start; }
 html[data-layout="compact"] #game {
-  display: grid; grid-template-columns: var(--w) minmax(0, 1fr); grid-template-rows: auto auto;
-  column-gap: 8px; width: 100vw; padding: 0 6px; align-content: center; align-items: start;
+  display: grid; grid-template-columns: var(--w) minmax(0, 1fr); grid-template-rows: auto;
+  column-gap: 8px; width: 100%; align-content: center; align-items: stretch;
 }
 html[data-layout="compact"] #hud { display: contents; }
 html[data-layout="compact"] #stage { grid-column: 1; grid-row: 1; }
-html[data-layout="compact"] #dialog { grid-column: 1; grid-row: 2; height: var(--dlgh); min-height: 0; margin-top: 4px; font-size: calc(var(--fs) * .85); line-height: 1.5; padding: .4em .6em; }
-html[data-layout="compact"] #inv-row { grid-column: 2; grid-row: 1 / 3; flex-direction: column; margin-top: 0; gap: 8px; }
-html[data-layout="compact"] #inventory { grid-template-columns: repeat(4, 1fr); flex: none; }
-html[data-layout="compact"] .slot { max-height: none; }
-html[data-layout="compact"] #tools { width: 100%; grid-template-columns: 1fr 1fr; }
-html[data-layout="compact"] .tbtn { font-size: calc(var(--fs) * .6); padding: .8em .2em; }
+html[data-layout="compact"] #dialog {
+  grid-column: 1; grid-row: 1; align-self: end; z-index: 3; pointer-events: none; margin: 0 4px 4px; min-height: 0;
+  max-height: 38%; overflow: hidden; background: rgba(8, 12, 24, .84); font-size: calc(var(--fs) * .95); line-height: 1.5; padding: .45em .7em;
+}
+html[data-layout="compact"] #inv-row { grid-column: 2; grid-row: 1; position: relative; overflow: hidden; flex-direction: column; margin-top: 0; gap: 8px; justify-content: space-between; min-height: 0; }
+html[data-layout="compact"] #inventory { grid-template-columns: repeat(4, 1fr); flex: 1; align-content: start; gap: 5px; min-height: 0; overflow: hidden; }
+html[data-layout="compact"] .slot { max-height: none; aspect-ratio: 1; width: 100%; }
+html[data-layout="compact"] #tools { width: 100%; grid-template-columns: 1fr 1fr; gap: 6px; flex: none; }
+html[data-layout="compact"] .tbtn { font-size: calc(var(--fs) * .75); padding: 1em .2em; }
 
 /* ---------- Puzles ---------- */
 .kp-display { display: flex; gap: 10px; justify-content: center; margin-bottom: calc(var(--fs) * .9); }

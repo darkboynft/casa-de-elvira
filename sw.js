@@ -1,6 +1,6 @@
 /* Service worker: guarda el juego para jugar sin conexión (PWA).
    Sube CACHE a otro nombre cuando publiques cambios para forzar la actualización. */
-const CACHE = 'casa-elvira-v3';
+const CACHE = 'casa-elvira-v5';
 const FILES = ['./', 'index.html', 'manifest.json', 'css/style.css',
   'js/state.js', 'js/audio.js', 'js/draw.js', 'js/items.js', 'js/ui.js', 'js/puzzles.js',
   'js/scenes.js', 'js/level2.js', 'js/level3.js', 'js/levels.js', 'js/main.js',

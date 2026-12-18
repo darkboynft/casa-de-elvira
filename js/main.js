@@ -26,9 +26,9 @@ const Main = (() => {
     let w;
     if (portrait) w = iw;
     else if (compact) {
-      const dlg = Math.max(52, Math.round(ih * 0.17));
-      root.style.setProperty('--dlgh', dlg + 'px');
-      w = Math.floor(Math.min(iw - 250, (ih - dlg - 8) * 16 / 9));
+      // la escena usa toda la altura; el resto del ancho es el panel lateral
+      const side = Math.max(190, Math.min(300, iw * 0.3));
+      w = Math.floor(Math.min(iw - side - 20, (ih - 4) * 16 / 9));
     } else {
       w = Math.min(iw - 4, 1100);
       root.style.setProperty('--w', w + 'px');
@@ -66,7 +66,10 @@ const Main = (() => {
     if (s.danger >= 5 && !G.alert && !G.hiding && !G.chase) startAlert();
     G.save();
   }
+  /** Vibración corta en móviles (solo si el sonido está activado) */
+  function buzz(p) { try { if (!Sound.isMuted() && navigator.vibrate) navigator.vibrate(p); } catch (e) { /* nada */ } }
   function startAlert() {
+    buzz([120, 80, 120]);
     G.alert = { t: ALERT_TIME, max: ALERT_TIME };
     Sound.sfx.alarm(); Sound.sfx.steps(8, 0.5); G.fx.flicker = 1;
     UI.say('¡Pasos! ¡Elvira viene hacia aquí! ¡Escóndete en el lugar marcado, rápido!', 'warn');
@@ -83,7 +86,7 @@ const Main = (() => {
     else if (r < 0.4) { Sound.sfx.whisper(); UI.say('Un susurro me roza la nuca: «No te vayas, cielo...»', 'warn'); }
     else if (r < 0.55) { G.fx.flicker = 0.8; Sound.sfx.spark(); }
     else if (r < 0.7) {
-      if (room === 'dormitorio') { G.fx.face = 1.6; Sound.sfx.scare(); }
+      if (room === 'dormitorio') { G.fx.face = 1.6; Sound.sfx.scare(); buzz(150); }
       else { G.fx.shadow = 3; Sound.sfx.hum(0.4); }
     } else if (r < 0.85) {
       if (room === 'cocina') Sound.sfx.meow();
@@ -116,7 +119,7 @@ const Main = (() => {
   function caught() {
     if (G.mode !== 'play') return;
     G.mode = 'over'; G.alert = null; G.chase = null; G.hiding = null;
-    G.state.deaths++; G.save();
+    G.state.deaths++; G.save(); buzz([300, 100, 400]);
     Sound.sfx.scare(); Sound.sfx.over(); Sound.setTension(0);
     setTimeout(() => { if (G.mode === 'over') UI.show('ov-over'); }, 1200);
   }
@@ -225,10 +228,16 @@ const Main = (() => {
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * G.W / r.width, y: (e.clientY - r.top) * G.H / r.height };
   }
-  const hit = (x, y) => Scenes.hotspots().find(h => Scenes.inside(h, x, y)) || null;
+  let touchPad = 0; // margen extra de acierto con el dedo (px internos)
+  const hit = (x, y) => {
+    const hs = Scenes.hotspots();
+    return hs.find(h => Scenes.inside(h, x, y)) ||
+      (touchPad ? hs.find(h => Scenes.inside({ x: h.x - touchPad, y: h.y - touchPad, w: h.w + 2 * touchPad, h: h.h + 2 * touchPad }, x, y)) : null) || null;
+  };
 
   function onDown(e) {
     Sound.init();
+    touchPad = e.pointerType === 'touch' ? 5 : 0;
     const p = toXY(e); G.mouse.x = p.x; G.mouse.y = p.y;
     if (e.button === 2) return;
     if (G.mode === 'cut') { nextCut(); return; }
@@ -357,6 +366,12 @@ const Main = (() => {
       else if (e.key === 'm' || e.key === 'M') { Sound.toggleMute(); UI.syncSoundLabels(); }
       else if (e.key === 'h' || e.key === 'H') hint();
     });
+
+    // Evita que el móvil apague la pantalla durante la partida y silencia el audio al salir de la pestaña
+    let wl = null;
+    const lock = async () => { try { if (navigator.wakeLock && G.mode !== 'menu' && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (e) { /* nada */ } };
+    document.addEventListener('pointerdown', lock, { passive: true });
+    document.addEventListener('visibilitychange', () => { Sound.pause(document.hidden); if (!document.hidden) lock(); });
 
     // PWA: funciona sin conexión y se puede instalar (solo sobre http/https)
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
